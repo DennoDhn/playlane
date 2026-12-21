@@ -2,6 +2,7 @@ import { Game } from './game.js';
 import { L } from './ui/dom.js';
 
 function boot() {
+  window.__bootStart = performance.now();
   const canvas = document.getElementById('game');
   const ui = document.getElementById('ui');
   let game;
@@ -11,6 +12,7 @@ function boot() {
     ui.innerHTML = `<div class="screen"><div class="logo"><div class="name">EMBERWAKE</div></div><p class="muted" style="text-align:center;max-width:420px">${L('Das Spiel konnte nicht gestartet werden. Bitte aktualisiere deinen Browser.', 'The game could not start. Please update your browser.')}</p></div>`;
     return;
   }
+  window.__bootMs = performance.now();
   document.getElementById('splash')?.remove();
   // service worker for offline play
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !new URLSearchParams(location.search).has('nosw')) {

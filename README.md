@@ -39,7 +39,7 @@ npm run e2e            # Browser-Smoke-Test inkl. Offline (Playwright, Server mu
 npm run simulate -- 8 wisp 0 1 0   # Balancing: Läufe Laterne Düsternis Bot-Können Talentstufe
 npm run precache       # Offline-Dateiliste in sw.js aktualisieren
 ```
-**Entwicklermodus:** `?dev=1` an die URL hängen oder in *Einstellungen → Spiel* 7× auf die Versionsnummer tippen. Der Modus nutzt **eigene Test-Spielstände** und bietet ein Panel (Taste `F2` oder Knopf „DEV“).
+**Entwicklermodus:** `?dev=1` an die URL hängen oder in *Einstellungen → Spiel* 7× auf die Versionsnummer tippen. Der Modus nutzt **eigene Test-Spielstände** und öffnet mit `F2` oder dem Knopf „DEV“ das **Developer Control Center** mit Zustandseditor, Simulationssteuerung, Inspektor, Leistungsmonitor, Spielstand-Labor und vollständiger Systemprüfung. Details stehen in [docs/DEVCENTER.md](docs/DEVCENTER.md).
 
 Weitere Dokumentation:
 - [docs/DESIGN.md](docs/DESIGN.md) – Konzeptphase (10 Konzepte, Bewertung, Entscheidung) und Spieldesign

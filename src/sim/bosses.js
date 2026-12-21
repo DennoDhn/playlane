@@ -12,8 +12,8 @@ export function bossFor(s) {
   return BIOMES[s.biome].boss;
 }
 
-export function spawnBoss(s) {
-  const id = bossFor(s);
+export function spawnBoss(s, forceId) {
+  const id = forceId && BOSSES[forceId] ? forceId : bossFor(s);
   const def = BOSSES[id];
   const gm = gloomMods(s.gloom);
   const p = s.p;

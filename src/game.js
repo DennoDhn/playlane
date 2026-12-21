@@ -7,12 +7,13 @@ import { Renderer } from './render/renderer.js';
 import { audio } from './audio/audio.js';
 import { Input } from './input.js';
 import { Hud } from './ui/hud.js';
-import { DevPanel } from './ui/dev.js';
+import { DevCenter } from './ui/devcenter.js';
+import { DevAPI } from './dev/api.js';
 import * as SCR from './ui/screens.js';
 import { el, L, uiIcon } from './ui/dom.js';
 import { setLang, detectLang } from './core/i18n.js';
-import { loadSettings, saveSettings, ensureSlot, saveSlot, setDevNamespace } from './save/storage.js';
-import { defaultProfile } from './save/profile.js';
+import { loadSettings, saveSettings, ensureSlot, saveSlot, setDevNamespace, getNamespace } from './save/storage.js';
+import { defaultProfile, migrateProfile } from './save/profile.js';
 import { applyRunToProfile, rescuableLanterns, loreAvailable } from './save/meta.js';
 import { LANTERN_ORDER } from './data/lanterns.js';
 import { MIDDLE_BIOMES } from './data/biomes.js';
@@ -38,7 +39,6 @@ export class Game {
     this.input = new Input(canvas, ui);
     this.input.onPause = () => { if (this.mode === 'run') this.togglePause(); };
     this.hud = new Hud(this, ui);
-    this.devPanel = this.dev ? new DevPanel(this, ui) : null;
     this.toasts = el('<div class="toasts" style="z-index:8"></div>');
     ui.appendChild(this.toasts);
     this.mode = 'menu'; this.run = null; this.demo = null; this.screen = null;
@@ -47,6 +47,8 @@ export class Game {
     this.fps = 60; this.frameMs = 0; this.saveT = 0; this.endT = 0;
     this.perfWin = []; this.quality = 'high';
     this.applySettings(true);
+    this.devHost = this.makeDevHost();
+    if (this.dev) this.initDev();
     window.addEventListener('resize', () => this.renderer.resize());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.mode === 'run') { if (!this.paused && !this.run?.pause) this.togglePause(true); this.suspendRun(); }
@@ -92,6 +94,52 @@ export class Game {
     location.href = u.toString();
   }
   toastBox() { return this.toasts; }
+  /** Re-renders the current menu screen so profile changes become visible immediately. */
+  refreshScreen() {
+    if (this.mode !== 'menu' || !this.screenName || this.screenName === 'boot' || this.overlay) return;
+    const old = this.screen;
+    old?._cleanup?.(); old?.remove();
+    this.screen = SCREENS[this.screenName](this);
+    this.ui.appendChild(this.screen);
+  }
+
+  // ---------------- developer control center ----------------
+  /** Host interface the DevAPI uses to read and replace game state. */
+  makeDevHost() {
+    const g = this;
+    return {
+      getRun: () => (g.mode === 'run' ? g.run : null),
+      setRun(s) {
+        if (!s) { if (g.mode === 'run') { g.run = null; g.show('title'); } return; }
+        if (g.mode === 'run') { ensureRuntime(s); g.run = s; g.hud.closeModal(); g.renderer.cam.x = s.p.x; g.renderer.cam.y = s.p.y; g.onStageChange(); }
+        else g.beginRun(s);
+      },
+      getProfile: () => g.profile,
+      setProfile(p, noSave) { g.profile = migrateProfile(p); if (!noSave) g.saveProfile(); g.refreshScreen(); },
+      saveProfile: () => { g.saveProfile(); g.refreshScreen(); },
+      activeSlot: () => g.settings.activeSlot | 0,
+      switchSlot: (i) => { if (g.mode === 'run') throw new Error('Während einer Reise nicht möglich'); g.switchSlot(i); g.refreshScreen(); },
+      startRun: (o) => { if (g.paused) { g.paused = false; g.closeOverlay(); } g.startRun(o); return g.run; },
+      onStageChange: () => g.onStageChange(),
+    };
+  }
+  initDev() {
+    const api = this.devApi = new DevAPI(this.devHost);
+    this.devCenter = new DevCenter(this, this.ui, api);
+    window.__dev = api;
+    const rec = (kind, msg) => api.record(kind, msg);
+    window.addEventListener('error', (e) => rec('error', `JS-Fehler: ${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`));
+    window.addEventListener('unhandledrejection', (e) => rec('error', 'Unbehandelte Promise-Ablehnung: ' + (e.reason?.message || e.reason)));
+    api.record('event', `Entwicklermodus aktiv · Namensraum ${getNamespace()}`);
+  }
+  /** Gameplay notifications → event log (developer mode only). */
+  logFx(list) {
+    const api = this.devApi;
+    for (const f of list) {
+      const m = FX_LOG[f.k];
+      if (m) api.record('event', m(f));
+    }
+  }
 
   // ---------------- screens ----------------
   show(name, opts) {
@@ -244,24 +292,28 @@ export class Game {
     const s = this.mode === 'menu' ? this.demo : this.run;
     if (!s) return;
 
+    this.steps = 0;
     if (this.mode === 'menu') this.stepDemo(dt);
     else if (this.mode === 'run') this.stepRun(dt);
+    const t1 = performance.now();
 
     // effects
     if (s._fx && s._fx.length) {
       const list = s._fx;
       this.renderer.consume(s, list);
-      if (this.mode === 'run') { this.audio.consume(list); this.hud.onFx(s, list); }
+      if (this.mode === 'run') { this.audio.consume(list); this.hud.onFx(s, list); if (this.devApi) this.logFx(list); }
       s._fx = [];
     }
     this.renderer.render(s, dt);
+    const t2 = performance.now();
     if (this.mode === 'run') {
       this.hud.update(s, dt);
       if (s.pause) this.hud.showModal(s); else if (this.hud.modalKind) this.hud.closeModal();
       this.input.enabled = !s.pause && !this.paused;
     }
-    this.frameMs = performance.now() - t0;
-    this.devPanel?.frame(this.frameMs, this.fps);
+    const t3 = performance.now();
+    this.frameMs = t3 - t0;
+    this.devCenter?.perf.push({ dt, sim: t1 - t0, render: t2 - t1, ui: t3 - t2, steps: this.steps });
     this.autoQuality(dt);
   }
   stepDemo(dt) {
@@ -273,6 +325,7 @@ export class Game {
       step(d, botInput(d, 1), DT);
       this.acc -= DT; n++;
     }
+    this.steps = n;
     if (this.acc > DT * 3) this.acc = 0;
     d.p.hp = d.S.maxHp;
     if (d.t > 75 || d.phase !== 'explore') this.newDemo();
@@ -281,22 +334,25 @@ export class Game {
     const s = this.run;
     // hitstop: freeze simulation for a few frames on heavy impacts
     if (this.renderer.hitstop > 0) { this.renderer.hitstop -= dt; return; }
-    if (this.paused || s.pause) { this.acc = 0; return; }
+    if (this.paused || s.pause || this.devApi?.sim.paused) { this.acc = 0; return; }
     if (s.phase === 'dead' || s.phase === 'victory') {
       this.endT += dt;
       if (this.endT > (s.phase === 'victory' ? 3.2 : 2.4)) this.finishRun();
       return;
     }
-    this.acc += dt * this.timeScale;
+    const scale = this.devApi ? this.devApi.sim.timeScale : this.timeScale;
+    const maxSteps = Math.max(6, Math.ceil(scale * 2) + 2);
+    this.acc += dt * scale;
     let n = 0;
     const inp = this.input.read();
-    while (this.acc >= DT && n < 6) {
+    while (this.acc >= DT && n < maxSteps) {
       step(s, inp, DT);
       inp.dash = false;
       this.acc -= DT; n++;
       if (s.pause || s.phase !== 'explore' && s.phase !== 'boss' && s.phase !== 'cleared') break;
     }
-    if (this.acc > DT * 6) this.acc = 0;
+    if (this.acc > DT * maxSteps) this.acc = 0;
+    this.steps = n;
     // music
     if (s.biome !== this.lastBiome) { this.lastBiome = s.biome; this.audio.setMood(s.boss ? 'boss' : 'explore', s.biome); }
     const mood = s.boss ? 'boss' : 'explore';
@@ -318,6 +374,13 @@ export class Game {
     else if (avg < 1 / 58 && i < 2 && this.frameMs < 6) { this.upgradeVotes = (this.upgradeVotes || 0) + 1; if (this.upgradeVotes > 4) { this.upgradeVotes = 0; this.quality = order[i + 1]; this.renderer.setQuality(this.quality); } }
   }
 }
+
+const FX_LOG = {
+  level: (f) => `Stufenaufstieg${f.lv ? ' → ' + f.lv : ''}`, bossIntro: (f) => `Wächter erscheint: ${f.id || f.name || ''}`, bossDie: () => 'Wächter besiegt',
+  brazier: () => 'Feuerschale entzündet', death: () => 'Laterne erloschen', victory: () => 'Sieg', stageStart: (f) => `Gebiet ${f.stage ?? ''}: ${f.biome ?? ''}`,
+  relic: (f) => `Relikt erhalten: ${f.id ?? ''}`, evolve: (f) => `Glyphe entwickelt: ${f.id ?? ''}`, secret: (f) => `Geheimnis: ${f.id ?? f.kind ?? ''}`,
+  rescue: (f) => `Laterne gerettet: ${f.lantern ?? ''}`, lore: (f) => `Fragment gefunden: ${f.id ?? ''}`, banner: (f) => `Ereignis: ${f.text}`, eliteSpawn: () => 'Elite erscheint', riftEnter: () => 'Riss betreten', bossPhase: (f) => `Wächter-Phase ${f.ph}`, shrine: () => 'Schrein benutzt', revive: () => 'Wiederbelebung',
+};
 
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function safeSet(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }

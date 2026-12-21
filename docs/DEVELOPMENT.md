@@ -8,13 +8,15 @@ Node 20+ (nur für Tests/Werkzeuge), Python 3 oder ein anderer statischer Server
 npm run serve        # http://localhost:8080
 npm test             # ~30 s: Daten-, Speicher- und Simulationstests
 npm run e2e          # Browser-Smoke inkl. Offline-Neustart (Server muss laufen)
+npm run e2e:dev      # Developer Control Center im Browser (--mobile für iPhone-Ansicht)
 ```
 Vor dem Veröffentlichen aktualisiert der Deploy-Workflow automatisch die Precache-Liste in `sw.js`. Lokal: `npm run precache`.
 
 ## Entwicklermodus
 - Aktivieren: `?dev=1` oder 7× auf die Versionsnummer (Einstellungen → Spiel). Verlassen über das Panel oder die Einstellungen.
-- Panel (`F2`, `` ` `` oder Knopf „DEV“): Sternstaub, alles freischalten, Kodex füllen, Stufen, Heilen, Gottmodus, Glyphen/Siegel/Relikte geben, Gegner/Eliten/Wächter erzeugen, zu Gebieten springen, Ereignisse auslösen, Zeitlupe/Zeitraffer, Zustand als JSON, Autosave erzwingen, Framezeit-Graph.
-- Test-Spielstände liegen getrennt unter `emberwake.dev.*`.
+- **Developer Control Center** (`F2`, `` ` `` oder Knopf „DEV“). Es bietet Zustandseditor, Inhalte, Simulationssteuerung, Inspektor, Leistungsmonitor, Spielstand-Labor und die vollständige Systemprüfung. Beschreibung und Funktionsmatrix stehen in [DEVCENTER.md](DEVCENTER.md).
+- Konsole: `__dev.exec('aktion', { … })`, `__dev.catalogue()`, `__dev.log`.
+- Test-Spielstände liegen getrennt unter `emberwake.dev.*` und sind als Testspielstand markiert. Reguläre Stände sind nur lesbar.
 - `tools/preview.html?seed=1&biome=grove&t=30&boss=1` rendert einen Bot-Lauf ohne UI (Grafik-Debugging).
 
 ## Balancing
@@ -33,7 +35,8 @@ Vor dem Veröffentlichen aktualisiert der Deploy-Workflow automatisch die Precac
 - Ändert sich der Reisezustand inkompatibel: `SIM_VERSION` erhöhen.
 
 ## Qualitätssicherung (Checkliste vor einem Release)
-- `npm test` grün, `npm run e2e` grün.
+- `npm test` grün, `npm run e2e` grün, `npm run e2e:dev` und `npm run e2e:dev -- --mobile` grün.
+- Systemprüfung im Control Center: keine Fehlschläge.
 - Screenshots Desktop (1280×720) und Telefon hochkant (390×844) für Titel, Laternen, Lauf, Stufenaufstieg, Pfad, Händler, Ergebnis.
 - Simulation: Zielkorridore eingehalten.
 - Offline: Seite neu laden ohne Netz, Reise fortsetzen.

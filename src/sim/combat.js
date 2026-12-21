@@ -71,7 +71,7 @@ export function spawnEnemy(s, type, x, y, o = {}) {
   const d = ENEMIES[type];
   const gm = gloomMods(s.gloom);
   const pm = PATH_MODS[s.pathMod];
-  const hpM = stageHpMult(s.stage) * (1 + s.st / 210) * gm.hp * (o.hpMult || 1);
+  const hpM = stageHpMult(s.stage) * (1 + s.st / 210) * gm.hp * (o.hpMult || 1) * (s.tune?.enemyHp ?? 1);
   const e = {
     id: s.nextId++, type, x, y, vx: 0, vy: 0, kx: 0, ky: 0,
     r: d.r, hp: d.hp * hpM, maxHp: d.hp * hpM,
@@ -112,7 +112,7 @@ export function spawnPickup(s, kind, x, y, v = 1) {
 export function damageEnemy(s, e, base, o = {}) {
   if (e.dead || e.hidden) return 0;
   const S = s.S, p = s.p;
-  let dmg = base * S.might;
+  let dmg = base * S.might * (s.tune?.playerDmg ?? 1);
   if (e.elite || e.boss) dmg *= S.eliteDmg;
   if (inLight(s, e, 30)) dmg *= S.lightDmg;
   if (e.shockT > 0) dmg *= 1.15;
@@ -250,7 +250,7 @@ export function onBossDeath(s, e) {
 export function hurtPlayer(s, dmg, src) {
   const p = s.p, S = s.S;
   if (p.god || p.inv > 0 || p.dashT > 0 || s.phase === 'dead' || s.phase === 'victory') return false;
-  const final = Math.max(dmg * 0.25, dmg - S.armor);
+  const final = Math.max(dmg * 0.25, dmg - S.armor) * (s.tune?.dmgTaken ?? 1);
   p.hp -= final;
   p.inv = S.iframes;
   p.hurtT = 0.35;
@@ -286,7 +286,7 @@ export function hurtPlayer(s, dmg, src) {
 
 export function gainXp(s, v) {
   const p = s.p;
-  p.xp += v * s.S.xp;
+  p.xp += v * s.S.xp * (s.tune?.xp ?? 1);
   s.stats.embers += v;
   while (p.xp >= p.xpNext) {
     p.xp -= p.xpNext;

@@ -2,7 +2,7 @@
 import { hashString } from '../core/rng.js';
 
 export const PROFILE_VERSION = 2;
-export const GAME_VERSION = '1.0.0';
+export const GAME_VERSION = '1.1.0';
 
 export function defaultProfile(name = 'Slot') {
   return {

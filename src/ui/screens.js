@@ -69,10 +69,13 @@ export function enemyPortrait(type, biome = 'moor', size = 104) {
 // =================== BOOT ===================
 export function bootScreen(game) {
   const n = el(`<div class="screen"><div class="logo"><div class="name">EMBERWAKE</div><div class="sub">${L('Die letzte Laterne', 'The Last Lantern')}</div></div><div class="tap">${t('tapToBegin')}</div></div>`);
-  const go = () => { game.audio.unlock(); game.audio.sfx('uiConfirm'); game.show('title'); };
+  let done = false;
+  const go = () => { if (done || game.screen !== n) return; done = true; n._cleanup(); game.audio.unlock(); game.audio.sfx('uiConfirm'); game.show('title'); };
+  const key = (e) => { if (e.key === 'Enter' || e.key === ' ') go(); };
   n.addEventListener('pointerup', go, { once: true });
-  const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { window.removeEventListener('keydown', key); go(); } };
   window.addEventListener('keydown', key);
+  // the listener must not outlive the boot screen: before, Enter/Space later in a run jumped back to the title
+  n._cleanup = () => window.removeEventListener('keydown', key);
   return n;
 }
 
@@ -91,7 +94,7 @@ export function titleScreen(game) {
       <button class="btn" data-a="codex">${t('codex')}</button>
       <button class="btn ghost" data-a="settings">${t('settings')}</button>
     </div>
-    <div class="title-footer"><span>${esc(p.name)} · ${dustChip(p)}</span><span>v${GAME_VERSION}${game.dev ? ' · DEV' : ''}</span></div>
+    <div class="title-footer"><span>${esc(p.name)} · ${dustChip(p)}</span><span>v${GAME_VERSION}${game.dev ? ' · DEV' : ''}${p.testSave ? ' · <b class="testbadge">TESTSPIELSTAND</b>' : ''}</span></div>
   </div>`);
   n.addEventListener('click', (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a;
@@ -433,6 +436,7 @@ export function resultsScreen(game, sum) {
   const n = el(`<div class="screen scrim" style="justify-content:center"><div class="results panel">
     <h2>${sum.won ? t('victory') : t('defeat')}</h2>
     <div class="muted small" style="margin-top:4px">${tr(LANTERNS[sum.lantern].name)} · ${sum.mode === 'daily' ? t('daily') : sum.mode === 'endless' ? t('endless') : t('newRun')} · ${t('gloom')} ${sum.gloom}</div>
+    ${game.run?.devTouched || game.profile.testSave ? `<div class="testbadge" style="margin-top:6px">${L('TESTSPIELSTAND – mit Entwicklerwerkzeugen verändert', 'TEST SAVE – modified with developer tools')}</div>` : ''}
     <div class="divider"></div>
     <div class="dustgain">+<span class="dn">0</span> ✦</div><div class="muted small">${t('starmotes')}</div>
     <div class="stats-grid">

@@ -13,9 +13,10 @@ src/
   render/            Canvas-Renderer, Gelände, Sprites, Partikel, Akteure, Icons
   audio/             WebAudio-Synthese: Musik, Ambience, Effekte
   save/              Profil-Modell & Migration, localStorage-Slots, Meta-Fortschritt
-  ui/                DOM-UI: HUD + Auswahlfenster, Menüs, Entwickler-Panel
+  ui/                DOM-UI: HUD + Auswahlfenster, Menüs, Developer Control Center
+  dev/               Entwickler-Schnittstelle (Aktionen, Undo, Protokoll), Invarianten, Monitor, Systemprüfung
 tools/               simulate.mjs, gen-precache.mjs, gen-icons.mjs, preview.html
-tests/               node:test Unit-/Simulations-Tests, e2e/smoke.mjs (Playwright)
+tests/               node:test Unit-/Simulations-/Dev-Tests, e2e/smoke.mjs + e2e/devcenter.mjs (Playwright)
 ```
 Kein Build-Schritt: Die Dateien werden genau so ausgeliefert, wie sie im Repository liegen.
 
@@ -43,7 +44,8 @@ Kamera mit Vorlauf, Shake, Kick und Hitstop. Qualitätsstufen ändern Lightmap-A
 
 ## Speichern (`src/save`)
 - **3 Slots** in `localStorage` unter `emberwake.slot.N`, Einstellungen unter `emberwake.settings`.
-- **Entwicklermodus** verwendet den Namensraum `emberwake.dev.*` – echte Spielstände bleiben unberührt.
+- **Entwicklermodus** verwendet den Namensraum `emberwake.dev.*`, die Systemprüfung `emberwake.diag.*`. Echte Spielstände bleiben unberührt; `devWrite()` verweigert Schreibzugriffe im regulären Namensraum. Architektur der Entwickler-Schnittstelle: [DEVCENTER.md](DEVCENTER.md#2-architektur).
+- **Live-Parameter:** `s.tune` (`spawn`, `enemyHp`, `dmgTaken`, `playerDmg`, `xp`) wird an genau je einer Stelle der Simulation multipliziert und mit dem Lauf gespeichert. Fehlt das Feld, wirkt ×1.
 - **Laufende Reisen** werden alle 10 s, beim Pausieren, bei `visibilitychange` und `pagehide` als serialisierter Zustand im Profil gespeichert (`profile.suspended`).
 - **Migration:** `PROFILE_VERSION` + `MIGRATIONS[v]` (v0→v1→v2); danach füllt `fill()` fehlende Felder aus dem Standardprofil auf und repariert falsche Typen. Neuere Formate werden abgelehnt statt zerstört. Unlesbare Slots werden als `*.corrupt` gesichert.
 - **Export/Import:** JSON-Hülle `{format:'emberwake-save', game, v, checksum, data}` mit Prüfsumme gegen Beschädigung.

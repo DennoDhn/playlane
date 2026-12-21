@@ -29,6 +29,9 @@ await p.waitForTimeout(1500);
 const st = await p.evaluate(() => { const s = window.__game.run; return { t: s.t, mode: window.__game.mode, x: s.p.x }; });
 if (st.mode !== 'run' || st.t < 1) fail('run did not start: ' + JSON.stringify(st));
 if (Math.abs(st.x) < 20) fail('keyboard movement had no effect');
+// regression (v1.0): the boot screen's key listener survived a tap start, so Space (dash) jumped back to the title
+await p.keyboard.press(' '); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+if (await p.evaluate(() => window.__game.mode) !== 'run') fail('Space/Enter during a journey left the journey');
 await p.keyboard.press('Escape');
 await p.waitForSelector('[data-a=resume]');
 const saved = await p.evaluate(() => !!JSON.parse(localStorage.getItem('emberwake.slot.0')).suspended);

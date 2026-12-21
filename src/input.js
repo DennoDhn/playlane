@@ -12,8 +12,9 @@ export class Input {
     this.base = ui.querySelector('#joy');
     this.knob = ui.querySelector('#joy .knob');
     const prevent = (e) => { if (this.enabled) e.preventDefault(); };
+    const typing = (e) => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
     window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
+      if (e.repeat || typing(e)) return;
       const k = e.key.toLowerCase();
       this.keys.add(k);
       this.lastDevice = 'keyboard';
