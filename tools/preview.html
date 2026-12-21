@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Render preview</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import { createRun, DT } from '../src/sim/state.js';
+import { step } from '../src/sim/update.js';
+import { botInput, botResolve } from '../src/sim/bot.js';
+import { Renderer } from '../src/render/renderer.js';
+import { setupStage } from '../src/sim/state.js';
+const q = new URLSearchParams(location.search);
+const s = createRun({ seed: +(q.get('seed') || 42), lantern: q.get('l') || 'wisp', talents: { k_might: 5, b_hp: 5 } });
+if (q.get('biome')) { s.stage = 0; setupStage(s, q.get('biome')); }
+const r = new Renderer(document.getElementById('c'), { quality: q.get('q') || 'high', damageNumbers: true });
+const secs = +(q.get('t') || 20);
+// fast-forward
+for (let i = 0; i < secs * 60; i++) { if (s.pause) { botResolve(s); continue; } step(s, botInput(s), DT); s._fx.length = 0; if (s.phase==='dead') break; }
+if (q.get('boss')) { const { spawnBoss } = await import('../src/sim/bosses.js'); spawnBoss(s); for (let i=0;i<200;i++){ step(s, botInput(s), DT); if (s.pause) botResolve(s);} }
+let last = performance.now(), frames = 0, tsum = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (let i = 0; i < 1; i++) { if (s.pause) botResolve(s); step(s, botInput(s), DT); }
+  const t0 = performance.now();
+  r.consume(s, s._fx); s._fx.length = 0;
+  r.render(s, dt);
+  tsum += performance.now() - t0; frames++;
+  window.__perf = { avg: tsum / frames, frames, en: s.en.length };
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__s = s;
+</script></body></html>

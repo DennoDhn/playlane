@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Emberwake – Die letzte Laterne</title>
+<meta name="description" content="Emberwake: Ein atmosphärisches Roguelite über die letzte Laterne in einer Welt aus Schatten. Spielbar offline, auf Handy, Tablet und Desktop.">
+<meta name="theme-color" content="#07060c">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Emberwake">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="modulepreload" href="src/game.js">
+<style>
+  #splash { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 55%, #2a1a10 0%, #07060c 60%); z-index: 50; }
+  #splash i { width: 14px; height: 14px; border-radius: 50%; background: #ffb85c; box-shadow: 0 0 30px 10px rgba(255, 150, 60, .55); animation: sp 1.4s ease-in-out infinite; }
+  @keyframes sp { 50% { transform: scale(.6); opacity: .6; } }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Emberwake"></canvas>
+<div id="ui"><div id="joy"><div class="knob"></div></div></div>
+<div id="splash"><i></i></div>
+<noscript><p style="color:#eee;text-align:center;padding:40px">Emberwake benötigt JavaScript. / Emberwake requires JavaScript.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="58%" r="70%">
+      <stop offset="0" stop-color="#3a2212"/>
+      <stop offset=".45" stop-color="#160d1c"/>
+      <stop offset="1" stop-color="#07060c"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd98e" stop-opacity=".95"/>
+      <stop offset=".35" stop-color="#ff8a3d" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff6a2a"/>
+      <stop offset=".55" stop-color="#ffb347"/>
+      <stop offset="1" stop-color="#fff4d6"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd98e"/>
+      <stop offset="1" stop-color="#b9772e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="282" r="200" fill="url(#glow)"/>
+  <!-- hanger -->
+  <path d="M256 92 v34" stroke="url(#brass)" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="256" cy="84" r="16" fill="none" stroke="url(#brass)" stroke-width="9"/>
+  <!-- lantern cap -->
+  <path d="M186 158 Q256 112 326 158 Z" fill="url(#brass)"/>
+  <rect x="178" y="156" width="156" height="16" rx="6" fill="url(#brass)"/>
+  <!-- glass -->
+  <path d="M194 172 L318 172 L306 360 L206 360 Z" fill="#ffcf8a" fill-opacity=".14" stroke="url(#brass)" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M256 176 V356" stroke="url(#brass)" stroke-width="5" opacity=".55"/>
+  <!-- flame -->
+  <path d="M256 196 C292 246 300 282 284 314 C276 332 264 340 256 340 C248 340 234 332 228 314 C214 282 226 250 256 196 Z" fill="url(#flame)"/>
+  <path d="M256 258 C270 282 272 302 264 318 C260 326 252 326 248 318 C242 304 244 286 256 258 Z" fill="#fffaf0"/>
+  <!-- base -->
+  <rect x="190" y="358" width="132" height="18" rx="6" fill="url(#brass)"/>
+  <path d="M206 376 L306 376 L292 398 L220 398 Z" fill="#8a5424"/>
+  <!-- embers -->
+  <circle cx="150" cy="210" r="5" fill="#ffb347"/>
+  <circle cx="368" cy="250" r="4" fill="#ffd98e"/>
+  <circle cx="340" cy="140" r="3" fill="#ff8a3d"/>
+  <circle cx="172" cy="330" r="3" fill="#ffd98e"/>
+</svg>

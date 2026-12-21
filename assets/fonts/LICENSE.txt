@@ -1,0 +1,4 @@
+Cinzel (c) The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+Jost (c) The Jost Project Authors (https://github.com/indestructible-type/Jost)
+Both fonts are licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org
